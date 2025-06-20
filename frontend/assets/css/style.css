@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css?family=Open+Sans:400,700&display=swap');
+
+:root {
+  --primary-color: rgb(235, 235, 235);
+  --primary-color-darker: rgb(238, 238, 238);
+}
+
+* {
+  box-sizing: border-box;
+  outline: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: white !important;
+  font-family: 'Open sans', sans-serif;
+  text-decoration-color: blueviolet;
+  font-size: 1.3em;
+  line-height: 1.5em;
+}
+
+.container {
+  max-width: 840px;
+  margin: 50px auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+form input,
+form label,
+form button {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+form input {
+  font-size: 24px;
+  height: 50px;
+  padding: 0 20px;
+}
+
+form input:focus {
+  outline: 1px solid var(--primary-color);
+}
+
+form button {
+  border: none;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  height: 50px;
+  cursor: pointer;
+  margin-top: 30px;
+}
+
+form button:hover {
+  background: var(--primary-color-darker);
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: right;
+  margin-bottom: 20px;
+}
+
+
+.tabela-centralizada {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 auto;
+}
+
+.tabela-centralizada th,
+.tabela-centralizada td {
+  padding: 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+
+  .tabela-centralizada th,
+  .tabela-centralizada td {
+    font-size: 14px;
+    padding: 6px;
+  }
+}
+
+.table-responsive {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 100%;
+  overflow-x: unset;
+  /* remove o scroll horizontal */
+}
+
+.tabela-centralizada {
+  width: 100%;
+  text-align: center;
+  margin: 0 auto;
+  table-layout: auto;
+}
