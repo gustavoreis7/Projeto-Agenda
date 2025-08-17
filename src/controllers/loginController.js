@@ -1,61 +1,93 @@
 const Login = require('../models/loginModel');
 
 exports.index = (req, res) => {
-    if (req.session.user) return res.render('loginLogado');
-    return res.render('login');
+    if (req.session.user) {
+        return res.redirect('http://' + req.headers.host + '/'); // Força HTTP
+    }
+
+    res.render('login', {
+        errors: req.flash('error'),
+        successes: req.flash('success'),
+        csrfToken: req.csrfToken(),
+        layout: 'auth' // Assumindo que você usa layouts
+    });
 };
 
-exports.register = async function (req, res) {
+exports.register = async (req, res) => {
     try {
         const login = new Login(req.body);
         await login.register();
+
         if (login.error.length > 0) {
             req.flash('error', login.error);
-            req.session.save(function () {
-                return res.redirect('/login/index');
-
-            });
-            return;
+            return req.session.save(() => res.redirect('http://' + req.headers.host + '/login/index'));
         }
-        req.flash('success', 'cadastro realizado com sucesso!');
 
-        req.session.save(function () {
-            return res.redirect('/login/index');
-        });
+        req.flash('success', 'Cadastro realizado com sucesso!');
+        req.session.save(() => res.redirect('http://' + req.headers.host + '/login/index'));
 
     } catch (e) {
-        console.log(e);
-        res.render('404');
+        console.error('ERRO NO REGISTRO:', e);
+        req.flash('error', 'Erro interno no servidor');
+        res.redirect('http://' + req.headers.host + '/login/index');
     }
+};
 
-}
-
-exports.login = async function (req, res) {
+exports.login = async (req, res) => {
     try {
         const login = new Login(req.body);
         await login.login();
+
         if (login.error.length > 0) {
             req.flash('error', login.error);
-            req.session.save(function () {
-                return res.redirect('/login/index');
-
-            });
-            return;
+            return req.session.save(() => res.redirect('http://' + req.headers.host + '/login/index'));
         }
 
+        // Configura sessão CORRETAMENTE
+        req.session.user = {
+            _id: login.user._id.toString(), // Garante que é string
+            email: login.user.email,
+            sessionExpires: Date.now() + 3600000 // 1 hora
+        };
+
         req.flash('success', 'Login realizado com sucesso!');
-        req.session.user = login.user;
-        req.session.save(function () {
-            return res.redirect('/login/index');
+        // Redirecionamento HTTP EXPLÍCITO
+        req.session.save(() => {
+            const redirectUrl = 'http://' + req.headers.host + '/';
+            console.log('REDIRECIONANDO PARA:', redirectUrl); // Log para debug
+            return res.status(302).redirect(redirectUrl);
         });
+
     } catch (e) {
-        console.log(e);
-        return res.render('404');
+        console.error('ERRO NO LOGIN:', e.stack); // Log detalhado
+        req.flash('error', 'Credenciais inválidas');
+
+        res.redirect('http://' + req.headers.host + '/login/index');
     }
-
-
 };
-exports.logout = function (req, res) {
-    req.session.destroy();
-    res.redirect('/');
-}
+
+exports.logout = (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error('ERRO AO DESTRUIR SESSÃO:', err.stack);
+            return res.redirect('http://' + req.headers.host + '/');
+        }
+
+        res.clearCookie('connect.sid', {
+            path: '/',
+            domain: req.hostname,
+            httpOnly: true,
+            secure: false // FORÇA HTTP
+        });
+
+        res.redirect(302, 'http://' + req.headers.host + '/login/index');
+    });
+};
+
+// Middleware adicional para verificar sessão (opcional)
+exports.checkSession = (req, res, next) => {
+    if (req.session.user && req.session.user.sessionExpires > Date.now()) {
+        return next();
+    }
+    res.redirect('http://' + req.headers.host + '/login/index');
+};
